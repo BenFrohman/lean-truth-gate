@@ -1,0 +1,14 @@
+{
+  "source": "paper/paper.tex",
+  "claims": [
+    {
+      "id": "theorem-1",
+      "number": "Theorem 1",
+      "statement": "For all natural numbers $a$ and $b$, $a + b = b + a$.",
+      "kind": "theorem",
+      "source": "paper/paper.tex:5",
+      "title": "thm:main"
+    }
+  ],
+  "clarifications": {}
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "note": "Example map: the paper's Theorem 1 is the transported headline.",
+  "claims": {
+    "theorem-1": { "lean": ["headline"], "aliases": ["Theorem 1", "thm:main"] }
+  },
+  "unclaimed": {
+    "formal_holds": "the development's own form; reaches the paper only through intended_correspondence",
+    "intended_correspondence": "the Truth Gate lock, checked by the truth-gate gate",
+    "paper_claim": "the locked transcription itself",
+    "formal_claim": "the development's own statement"
+  }
+}
