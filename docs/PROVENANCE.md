@@ -23,11 +23,11 @@ project constants, tokens and private-repo assumptions removed). "New" = written
 | `docs/ARCHITECTURE.md`, `HALT-SEMANTICS.md`, `CERTIFICATE.md`, `LOCK-FORMATS.md`, `FOUR-SORT.md`, `RELATED-TOOLS.md`, `PAPER-NOTES.md`, `PROVENANCE.md` | — | new |
 | `docs/FAILURE-CLASSES.md` | TF Truth Gate failure classes (`scripts/truth_gate_classify.py` docstrings, `TRUTH_GATE.md`) | adapted |
 | `.github/workflows/lean-header.yml` | P2Q `.github/workflows/lean-header.yml` | adapted (author/license inputs) |
-| `.github/workflows/no-skip.yml` | P2Q no-skip guard (`scripts/check_no_skips.py` step in `certify.yml` / `kernel-certificate.yml`) | adapted (own reusable workflow) |
+| `.github/workflows/no-skip.yml` | P2Q no-skip guard (`scripts/check_no_skips.py` step in `kernel-certificate.yml`) | adapted (own reusable workflow) |
 | `.github/workflows/certify.yml` | P2Q `.github/workflows/certify.yml` | adapted (consumer toolchain/manifest, inputs, no project paths) |
 | `.github/workflows/kernel-certificate.yml` | P2Q `.github/workflows/kernel-certificate.yml` (post-PR #10: fails when no checker) | adapted (steps moved to scripts) |
-| `.github/workflows/truth-gate.yml` | PH `templates/truth-gate/truth-gate.yml` + TF `.github/workflows/truth-gate.yml` (lock-form-lint job) | adapted (public PH at a pinned SHA, no token) |
-| `.github/workflows/pipelinehalt.yml` | PH reusable workflow / the per-repo `pipelinehalt.yml` family | rewritten generically: no `PIPELINEHALT_TOKEN`, no private checkout |
+| `.github/workflows/truth-gate.yml` | PH `templates/truth-gate/truth-gate.yml` / `.github/workflows/truth-gate.yml` + TF `.github/workflows/truth-gate.yml` (lock-form-lint job) | adapted (public PH at a pinned SHA, no token) |
+| `.github/workflows/pipelinehalt.yml` | P2Q / TF `.github/workflows/pipelinehalt.yml` (the per-repo family; PH CLI) | rewritten generically: no `PIPELINEHALT_TOKEN`, no private checkout |
 | `.github/workflows/four-sort.yml` | — | placeholder; implementation to be imported from p2q-jumps-lean `feat/final-4sort-gate` |
 | `.github/workflows/lean-truth-gate.yml`, `self-test.yml`, `actions/setup/action.yml` | — | new |
 | `scripts/lean_header.py` | P2Q `scripts/lean_header.py` (same tool as TA/PH/TF copies) | adapted (`--author`, `--license-line`; project hack removed) |
