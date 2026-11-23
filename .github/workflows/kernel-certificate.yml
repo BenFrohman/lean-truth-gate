@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Gate 4 of 7: kernel certificate. Rebuilds with the pinned toolchain, runs the no-skip guard, checks that every
+# tracked .lean file is built / run by CI / a verified excerpt, scans for sorry/admit/native_decide/axiom, runs
+# collectAxioms (#print axioms) on every theorem the build produces (standard axioms only), and re-checks every
+# module with Lean's external kernel checker (exact-match patch, one module per run). The job FAILS when the
+# toolchain ships no checker, when the patch is a no-op, or when any module fails to replay.
+# Source: p2q-jumps-lean@1f2b324e8d1e .github/workflows/kernel-certificate.yml (post PR #10) and
+# certificates/tools/{sorry_scan,gen_audit,check_audit}.py; scripts/check_lean_coverage.py.
+name: kernel-certificate
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Lake project directory (relative to the repository root)
+        type: string
+        default: "."
+      timeout-minutes:
+        description: Job timeout
+        type: number
+        default: 300
+permissions:
+  contents: read
+jobs:
+  kernel-certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: $/actions/setup
+      - name: No-skip guard (every line of every workflow and CI script)
+        run: python3 "$LTG/check_no_skips.py" "$GITHUB_WORKSPACE"
+      - name: Toolchain and revision
+        run: |
+          mkdir -p cert-out
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "elan --version: $(elan --version)"
+            echo "lean --version: $(lean --version)"
+            echo "lake --version: $(lake --version)"
+            echo "date (America/Chicago): $(TZ=America/Chicago date '+%Y-%m-%d %H:%M:%S %Z')"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee cert-out/environment.txt
+          cp lake-manifest.json cert-out/lake-manifest.json
+          sha256sum lake-manifest.json | tee cert-out/lake-manifest.json.sha256
+      - name: Get Mathlib cache (never rebuilds Mathlib from source)
+        run: |
+          if grep -q '"name": *"mathlib"' lake-manifest.json; then lake exe cache get; else echo "no mathlib dependency"; fi
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee cert-out/build.log
+      - name: Coverage (every tracked .lean file is built, run by CI, or a verified excerpt)
+        run: |
+          set -o pipefail
+          python3 "$LTG/check_lean_coverage.py" . | tee cert-out/coverage.txt
+      - name: sorry / admit / native_decide / axiom scan
+        run: |
+          set -o pipefail
+          python3 "$LTG/kernel/sorry_scan.py" 2>&1 | tee cert-out/sorry-scan.txt
+      - name: '#print axioms (collectAxioms) for every theorem in the built modules'
+        run: |
+          set -o pipefail
+          python3 "$LTG/kernel/gen_audit.py" cert-out/KernelCertificateAudit.lean cert-out/modules.txt
+          lake env lean cert-out/KernelCertificateAudit.lean > cert-out/axioms.raw.txt 2>&1 || { cat cert-out/axioms.raw.txt; exit 1; }
+          python3 "$LTG/kernel/check_audit.py" cert-out/axioms.raw.txt > cert-out/axioms.txt || { tail -50 cert-out/axioms.txt; exit 1; }
+          tail -1 cert-out/axioms.txt
+      - name: External kernel re-check of every module (leanchecker / lean4checker, one module per run)
+        run: bash "$LTG/kernel/leanchecker_exact.sh" cert-out/modules.txt cert-out/leanchecker.txt
+      - name: Upload kernel certificate files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-certificate-${{ github.sha }}
+          path: ${{ inputs.project }}/cert-out/

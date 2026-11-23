@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# This repository's own CI: lint every script and workflow, run the fixture tests (no Lean needed), run the
+# no-skip guard over this repository itself, and run the gates that need Lean against examples/minimal-consumer
+# (no Mathlib, so nothing large is downloaded and nothing is rebuilt).
+name: self-test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint-and-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python syntax
+        run: python3 -m py_compile scripts/*.py scripts/kernel/*.py scripts/tests/*.py
+      - name: shellcheck
+        run: shellcheck scripts/*.sh scripts/kernel/*.sh
+      - name: actionlint (via scripts/lint-workflows.sh; see its header for the $/ rewrite)
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 "$RUNNER_TEMP"
+          bash scripts/lint-workflows.sh "$RUNNER_TEMP/actionlint"
+      - name: Fixture tests (failure classes, no-skip guard, sorry scans, axiom audit, headers)
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: No-skip guard over this repository
+        run: python3 scripts/check_no_skips.py .
+      - name: Header check over this repository's Lean files
+        run: python3 scripts/lean_header.py --check --author "Benjamin Stanley Frohman" .
+  minimal-consumer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/minimal-consumer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (toolchain pinned by the example's lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          repository: BenFrohman/PipelineHalt
+          ref: f6dde4f594a3b5cbaecdb01952da110901af7347
+          path: _pipelinehalt
+      - name: Build PipelineHalt (public; no token)
+        working-directory: _pipelinehalt
+        run: npm ci && npm run build
+      - name: Certificate script (local mode is a development log, never a certificate)
+        run: bash ../../scripts/cert-bundle.sh
+      - name: Kernel checks (build, coverage, sorry scan, collectAxioms, external checker)
+        run: |
+          set -o pipefail
+          lake build
+          python3 ../../scripts/check_lean_coverage.py .
+          python3 ../../scripts/kernel/sorry_scan.py
+          mkdir -p cert-out
+          python3 ../../scripts/kernel/gen_audit.py cert-out/Audit.lean cert-out/modules.txt
+          lake env lean cert-out/Audit.lean > cert-out/axioms.raw.txt
+          python3 ../../scripts/kernel/check_audit.py cert-out/axioms.raw.txt
+          bash ../../scripts/kernel/leanchecker_exact.sh cert-out/modules.txt cert-out/leanchecker.txt
+      - name: Truth Gate (canonical lock)
+        env:
+          PIPELINEHALT: node ${{ github.workspace }}/_pipelinehalt/dist/src/bin.js
+          CI: "1"
+        run: bash ../../scripts/truth-gate.sh .
+      - name: PipelineHalt alignment
+        run: node "$GITHUB_WORKSPACE/_pipelinehalt/dist/src/bin.js" check --ci --anchor .pipelinehalt/anchor.json --lean MinimalConsumer

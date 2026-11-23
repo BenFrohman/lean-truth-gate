@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Gate 3 of 7: the certificate of record. A fresh CI run on the pushed commit, built from the consumer's
+# COMMITTED lake-manifest.json with the toolchain its lean-toolchain pins. On success the artifact
+# lean-certificate-<sha> holds the full record (lake-manifest.json + sha256, lean-toolchain, lakefile, commit,
+# Mathlib rev, elan/lake/lean versions, full build log, full sorry scan, full #print axioms output,
+# CERTIFICATE, SHA256SUMS); every #print axioms line must name only propext / Classical.choice / Quot.sound.
+# On failure the same record is uploaded as lean-attempt-FAILED-NOT-A-CERTIFICATE-<sha>. A local log is
+# never a certificate. Source: p2q-jumps-lean@1f2b324e8d1e certify.yml + scripts/cert-bundle.sh.
+name: certify
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Lake project directory (relative to the repository root)
+        type: string
+        default: "."
+      axiom-audit:
+        description: Lean file of '#print axioms' commands, relative to the project (see templates/AxiomAudit.lean)
+        type: string
+        default: AxiomAudit.lean
+      build-targets:
+        description: Space-separated lake build targets (empty = the package's default targets)
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: $/actions/setup
+      - name: Get Mathlib cache (from the committed lake-manifest.json; Mathlib is never rebuilt here)
+        working-directory: ${{ inputs.project }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/cert-out"
+          set -o pipefail
+          if grep -q '"name": *"mathlib"' lake-manifest.json; then
+            lake exe cache get 2>&1 | tee "$GITHUB_WORKSPACE/cert-out/cache-get.log"
+          else
+            echo "no mathlib dependency in lake-manifest.json; no cache to fetch" | tee "$GITHUB_WORKSPACE/cert-out/cache-get.log"
+          fi
+      - name: Build, sorry scan and #print axioms from the committed lake-manifest.json
+        env:
+          CERT_OUT: ${{ github.workspace }}/cert-out
+          PROJECT_DIR: ${{ inputs.project }}
+          AXIOM_AUDIT: ${{ inputs.axiom-audit }}
+          TARGETS: ${{ inputs.build-targets }}
+        run: |
+          read -r -a targets <<< "$TARGETS"
+          bash "$LTG/cert-bundle.sh" "${targets[@]}"
+      - name: Show record
+        if: always()
+        run: |
+          for f in cert-out/env.txt cert-out/STATUS; do
+            if [ -f "$f" ]; then cat "$f"; fi
+          done
+          ls -la cert-out
+      - name: Upload certificate (passed runs only)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-certificate-${{ github.sha }}
+          path: cert-out/
+          if-no-files-found: error
+      - name: Upload record of a failed attempt (NOT a certificate)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-attempt-FAILED-NOT-A-CERTIFICATE-${{ github.sha }}
+          path: cert-out/
+          if-no-files-found: warn

@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Copy to .github/workflows/lean-truth-gate.yml in your Lean repository.
+# Replace <lean-truth-gate-commit-sha> with a full 40-character commit SHA of BenFrohman/lean-truth-gate
+# (never a moving branch for a certificate of record) and set `author` to the name in your Lean headers.
+# Needs no secrets. Every gate is required: there is no input that skips a gate or a file.
+name: lean-truth-gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lean-truth-gate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  lean-truth-gate:
+    uses: BenFrohman/lean-truth-gate/.github/workflows/lean-truth-gate.yml@<lean-truth-gate-commit-sha>
+    with:
+      author: "Your Name"
+      project: "."
+      axiom-audit: AxiomAudit.lean
+      anchor: .pipelinehalt/anchor.json
+      lean: "."

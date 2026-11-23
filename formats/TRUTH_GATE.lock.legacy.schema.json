@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BenFrohman/lean-truth-gate/formats/TRUTH_GATE.lock.legacy.schema.json",
+  "title": "LEGACY lock: TRUTH_GATE.lock (failure-class family, Nov 17 2026)",
+  "description": "Read by scripts/truth-gate.sh -> verify-lock-legacy.sh for repositories that have not migrated. New repositories use truth-gate.lock.json. Two legacy keys change meaning in lean-truth-gate: a non-empty draft-folder list is a LOCK-FORM failure (no folder is ever exempt from the sorry scan), and the root list is ignored (every tracked .lean file is read). The no-skip guard also flags both keys in a consumer repository. See docs/LOCK-FORMATS.md.",
+  "type": "object",
+  "required": ["semantics_file", "semantics_module", "paper_path", "paper_sha256", "main_theorems", "lock_region_sha256"],
+  "properties": {
+    "semantics_file": {"type": "string"},
+    "semantics_module": {"type": "string"},
+    "paper_path": {"type": "string"},
+    "paper_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "main_theorems": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "lock_region_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the text between '-- TRUTH-GATE LOCK BEGIN' and '-- TRUTH-GATE LOCK END' in the Semantics file"},
+    "audit_file": {"type": "string", "description": "kernel audit run with lake env lean; must print TRUTH GATE AUDIT PASS (default scripts/TruthGateAudit.lean)"},
+    "paper_vocabulary": {"type": "object", "additionalProperties": {"type": "string"}},
+    "paper_forbidden_names": {"type": "array", "items": {"type": "string"}},
+    "claims": {"type": "array", "items": {"type": "string"}},
+    "additional_locks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["semantics_file", "semantics_module", "audit_file"],
+        "properties": {
+          "name": {"type": "string"},
+          "semantics_file": {"type": "string"},
+          "semantics_module": {"type": "string"},
+          "audit_file": {"type": "string"},
+          "paper_path": {"type": "string"},
+          "paper_sha256": {"type": "string"}
+        }
+      }
+    },
+    "draft_dirs": {"type": "array", "maxItems": 0, "description": "DEPRECATED. Must be absent or empty."},
+    "lean_roots": {"type": "array", "items": {"type": "string"}, "description": "DEPRECATED and ignored."}
+  }
+}

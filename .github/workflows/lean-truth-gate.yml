@@ -1,0 +1,115 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# The whole harness, in gate order. Each gate runs only after the previous one passed:
+#   1 lean-header -> 2 no-skip -> 3 certify -> 4 kernel-certificate -> 5 truth-gate -> 6 pipelinehalt
+#   -> 7 four-sort (final, last mile; placeholder until imported, and it halts until then)
+# A red gate is a HALT: state the issue and ask the author. Never weaken or cloak a statement, never skip a
+# sorry, never edit the lock or the paper to turn a gate green without the author's say-so.
+# There is no author-approval job: approval of a locked statement is recorded by the author IN the lock file.
+#
+# Consumer usage (pin the same lean-truth-gate commit SHA everywhere):
+#   jobs:
+#     lean-truth-gate:
+#       uses: BenFrohman/lean-truth-gate/.github/workflows/lean-truth-gate.yml@<sha>
+#       with:
+#         author: "Your Name"
+name: lean-truth-gate
+on:
+  workflow_call:
+    inputs:
+      author:
+        description: Exact author name for Lean module headers
+        type: string
+        required: true
+      license-line:
+        description: Second line of the copyright block
+        type: string
+        default: Released under Apache 2.0 license as described in the file LICENSE.
+      project:
+        description: Lake project directory (relative to the repository root)
+        type: string
+        default: "."
+      axiom-audit:
+        description: Lean file of '#print axioms' commands, relative to the project
+        type: string
+        default: AxiomAudit.lean
+      build-targets:
+        description: Space-separated lake build targets for certify (empty = default targets)
+        type: string
+        default: ""
+      lock-script:
+        description: In-build lock audit (canonical lock)
+        type: string
+        default: scripts/SemanticsLock.lean
+      goal-decl:
+        description: Optional theorem checked against paper_claim in the observation pass
+        type: string
+        default: ""
+      anchor:
+        description: PipelineHalt anchor (paper claims)
+        type: string
+        default: .pipelinehalt/anchor.json
+      lean:
+        description: Space-separated Lean paths for PipelineHalt
+        type: string
+        default: "."
+      max-drift:
+        description: PipelineHalt drift threshold
+        type: string
+        default: "0.25"
+      paper:
+        description: Paper source for the final four-sort gate (reserved until it is imported)
+        type: string
+        default: ""
+      pipelinehalt-ref:
+        description: BenFrohman/PipelineHalt ref (pin a commit SHA)
+        type: string
+        default: f6dde4f594a3b5cbaecdb01952da110901af7347
+permissions:
+  contents: read
+jobs:
+  lean-header:
+    uses: $/.github/workflows/lean-header.yml
+    with:
+      author: ${{ inputs.author }}
+      license-line: ${{ inputs.license-line }}
+      project: ${{ inputs.project }}
+  no-skip:
+    needs: lean-header
+    uses: $/.github/workflows/no-skip.yml
+  certify:
+    needs: no-skip
+    uses: $/.github/workflows/certify.yml
+    with:
+      project: ${{ inputs.project }}
+      axiom-audit: ${{ inputs.axiom-audit }}
+      build-targets: ${{ inputs.build-targets }}
+  kernel-certificate:
+    needs: certify
+    uses: $/.github/workflows/kernel-certificate.yml
+    with:
+      project: ${{ inputs.project }}
+  truth-gate:
+    needs: kernel-certificate
+    uses: $/.github/workflows/truth-gate.yml
+    with:
+      project: ${{ inputs.project }}
+      lock-script: ${{ inputs.lock-script }}
+      goal-decl: ${{ inputs.goal-decl }}
+      pipelinehalt-ref: ${{ inputs.pipelinehalt-ref }}
+  pipelinehalt:
+    needs: truth-gate
+    uses: $/.github/workflows/pipelinehalt.yml
+    with:
+      anchor: ${{ inputs.anchor }}
+      lean: ${{ inputs.lean }}
+      max-drift: ${{ inputs.max-drift }}
+      pipelinehalt-ref: ${{ inputs.pipelinehalt-ref }}
+  four-sort:
+    needs: pipelinehalt
+    uses: $/.github/workflows/four-sort.yml
+    with:
+      project: ${{ inputs.project }}
+      paper: ${{ inputs.paper }}

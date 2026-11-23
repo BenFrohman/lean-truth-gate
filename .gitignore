@@ -1,0 +1,17 @@
+# Build and tool output (never committed)
+.lake/
+lake-packages/
+__pycache__/
+*.pyc
+node_modules/
+_pipelinehalt/
+cert-out/
+truth-gate-report/
+pipelinehalt-out/
+.pipelinehalt/observation.json
+.pipelinehalt/pending.json
+# Local cert-bundle runs: development logs, never certificates
+local-dev-logs/
+# Private keys are never part of this repository
+*.pem
+*.key

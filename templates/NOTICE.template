@@ -1,0 +1,10 @@
+<Your project name>
+Copyright (c) <year> <Your Name>
+
+This project's continuous integration uses lean-truth-gate
+(https://github.com/BenFrohman/lean-truth-gate), Copyright (c) 2026 Benjamin Stanley Frohman
+(ORCID 0009-0006-7068-3718), licensed under the Apache License, Version 2.0.
+
+If you vendor or modify lean-truth-gate files, keep their copyright headers and this notice
+(Apache-2.0 section 4). If lean-truth-gate contributed to published work, please cite it using
+its CITATION.cff.

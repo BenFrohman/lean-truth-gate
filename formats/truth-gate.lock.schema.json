@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BenFrohman/lean-truth-gate/formats/truth-gate.lock.schema.json",
+  "title": "lean-truth-gate canonical lock: truth-gate.lock.json",
+  "description": "The one lock format lean-truth-gate writes and recommends. It is the PipelineHalt lock (schema pipelinehalt/truth-gate-lock/v1, vendored unchanged as truth-gate.lock.v1.schema.json) plus one OPTIONAL object, leanTruthGate, that carries the lock-form-lint settings formerly kept in the legacy TRUTH_GATE.lock. Because PipelineHalt's approval digest covers every field except `approval` and `paperSource.clarifications`, leanTruthGate is part of what the author approves: changing it invalidates the approval. Approval is recorded here by the author (`pipelinehalt truth-gate approve`); there is no author-approval CI job. See docs/LOCK-FORMATS.md.",
+  "allOf": [
+    {"$ref": "truth-gate.lock.v1.schema.json"}
+  ],
+  "properties": {
+    "leanTruthGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "lean-truth-gate extensions read by scripts/truth_gate_classify.py",
+      "properties": {
+        "paper_vocabulary": {
+          "type": "object",
+          "additionalProperties": {"type": "string"},
+          "description": "basic repository notions paper_claim may use, each with a reason (e.g. a type the paper itself defines identically)"
+        },
+        "paper_forbidden_names": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "repository names paper_claim must never mention"
+        },
+        "claims": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "suffixes for multi-claim locks: formal_claim_<id> / paper_claim_<id>"
+        },
+        "additionalLocks": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "paths of further truth-gate.lock.json files (one per additional locked statement)"
+        }
+      }
+    }
+  }
+}

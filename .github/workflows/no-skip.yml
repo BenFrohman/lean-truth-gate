@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Gate 2 of 7: no-skip guard. Reads every line of every workflow, every .sh/.py/.lean under scripts/ and
+# certificates/tools/, action files under actions/, lakefile.lean and TRUTH_GATE.lock of the CONSUMER repository,
+# and fails on any construct that lets a check pass over a file, a declaration or a failure (inverted grep,
+# exclusion lists, draft carve-outs, ignored step errors, swallowed failures, disabled steps, a check that did
+# not run exiting 0, hand-written root lists, unbuilt non-default lean_lib targets). There is no allow-list.
+# Source: p2q-jumps-lean@1f2b324e8d1e scripts/check_no_skips.py (PR #10).
+name: no-skip
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  no-skip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: $/actions/setup
+        with:
+          install-elan: "false"
+      - name: No-skip guard (every line of every workflow and CI script)
+        run: python3 "$LTG/check_no_skips.py" "$GITHUB_WORKSPACE"

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BenFrohman/lean-truth-gate/formats/certificate.schema.json",
+  "title": "lean-truth-gate certificate artifact layout (lean-truth-gate/certificate/v1)",
+  "description": "Describes the files of a cert-bundle.sh record as a JSON object (file name -> description). The artifact itself is a directory; scripts/check_certificate.py checks a downloaded one. Only a CI run on the exact commit that produced CERTIFICATE is a certificate of record.",
+  "type": "object",
+  "properties": {
+    "kind": {"enum": ["certificate", "failed-attempt", "local-dev-log"], "description": "certificate: CI pass (artifact lean-certificate-<sha>); failed-attempt: CI failure (lean-attempt-FAILED-NOT-A-CERTIFICATE-<sha>); local-dev-log: any local run"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "files": {
+      "type": "object",
+      "required": ["STATUS", "env.txt", "SHA256SUMS", "lake-manifest.json", "lake-manifest.json.sha256", "lean-toolchain"],
+      "properties": {
+        "CERTIFICATE": {"description": "kind=certificate only: commit, run URL and attempt, pass statement"},
+        "FAILED-NOT-A-CERTIFICATE.txt": {"description": "kind=failed-attempt only"},
+        "NOT-THE-OFFICIAL-CERTIFICATE.txt": {"description": "kind=local-dev-log only"},
+        "STATUS": {"description": "first line PASS or FAILED; then 'commit: <sha>' and 'reason: <text>'"},
+        "env.txt": {"description": "commit, dirty_tracked_files, lean-toolchain, manifest sha256, mathlib_rev, elan, lake, lean, github_run, started/finished (America/Chicago), targets, axiom_audit, lake_build_exit, scan_exit, print_axioms_exit"},
+        "lake-manifest.json": {"description": "copy of the committed manifest used for the build"},
+        "lake-manifest.json.sha256": {"description": "sha256sum of lake-manifest.json"},
+        "lean-toolchain": {"description": "copy of the toolchain pin"},
+        "lake-build.log": {"description": "full lake build output"},
+        "scan-sorry-axiom.log": {"description": "full check_no_sorry.py output"},
+        "print-axioms.log": {"description": "full output of lake env lean <AxiomAudit>.lean; every line must be standard-axiom only"},
+        "cache-get.log": {"description": "lake exe cache get output (CI only)"},
+        "SHA256SUMS": {"description": "sha256 of every other file in the directory"}
+      }
+    }
+  },
+  "required": ["kind", "commit", "files"]
+}

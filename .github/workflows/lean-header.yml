@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Gate 1 of 7: Lean module headers. Reusable (workflow_call). Source: the identical lean-header.yml +
+# scripts/lean_header.py of 59 BenFrohman repositories (e.g. p2q-jumps-lean@1f2b324e8d1e), with the author and
+# license line turned into inputs.
+name: lean-header
+on:
+  workflow_call:
+    inputs:
+      author:
+        description: Exact name for the copyright and Authors lines (e.g. "Benjamin Stanley Frohman")
+        type: string
+        required: true
+      license-line:
+        description: Second line of the copyright block
+        type: string
+        default: Released under Apache 2.0 license as described in the file LICENSE.
+      project:
+        description: Directory whose .lean files are checked
+        type: string
+        default: "."
+permissions:
+  contents: read
+jobs:
+  header:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: $/actions/setup
+        with:
+          install-elan: "false"
+      - name: Check module headers (copyright block before imports, docstring after)
+        env:
+          LEAN_HEADER_AUTHOR: ${{ inputs.author }}
+          LEAN_HEADER_LICENSE_LINE: ${{ inputs.license-line }}
+          PROJECT: ${{ inputs.project }}
+        run: python3 "$LTG/lean_header.py" --check "$PROJECT"

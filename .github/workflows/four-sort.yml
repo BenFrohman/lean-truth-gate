@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Gate 7 of 7 (FINAL, last mile): four-way paper-vs-kernel sort.
+#
+#   >>> PLACEHOLDER - TO BE IMPORTED FROM THE 4-SORT PR <<<
+#
+# The implementation is being built on branch feat/final-4sort-gate of BenFrohman/p2q-jumps-lean and will be
+# imported here only after that PR has passed its own review. Nothing below is an implementation, and this
+# placeholder does not guess one. Contract: docs/FOUR-SORT.md.
+#
+# Until the import, this job FAILS on purpose: a gate that did not run never passes. A pipeline that includes
+# the final gate therefore halts at the last mile with the message below instead of reporting a green build.
+name: four-sort
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Lake project directory (reserved for the imported gate)
+        type: string
+        default: "."
+      paper:
+        description: Paper source the gate will read (reserved for the imported gate)
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  four-sort:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Final four-way sort (placeholder; halts)
+        run: |
+          echo "::error title=four-sort not imported::The final 4-sort last-mile gate has not been imported into lean-truth-gate yet (see docs/FOUR-SORT.md). HALT: this is not a pass."
+          exit 1

@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use lean-truth-gate, please cite it as below."
+title: "lean-truth-gate: Reusable CI Gates and Agent Skills that Bind Paper Claims to Kernel-Checked Lean 4 Statements"
+type: software
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/lean-truth-gate"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    alias: "B.S. Frohman"
+    email: frohmanbenjamin@gmail.com
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+abstract: >-
+  A set of reusable GitHub Actions workflows (workflow_call), scripts, schemas and agent-facing skills
+  for Lean 4 formalization projects. Gates run in a fixed order: Lean module headers, a no-skip guard,
+  the certificate of record (fresh CI build from the committed lake-manifest.json, sorry scan, #print
+  axioms restricted to propext, Classical.choice and Quot.sound), a kernel certificate (coverage,
+  collectAxioms for every theorem, external kernel replay), the Truth Gate semantics lock with
+  classified failures, PipelineHalt paper-vs-Lean alignment, and a final last-mile four-way
+  paper-vs-kernel sort. A red gate halts the pipeline and asks the human; nothing is weakened or
+  cloaked to make a gate pass.
+keywords:
+  - Lean 4
+  - formal verification
+  - continuous integration
+  - AI agents
+  - specification gaming
+  - semantic vacuity
+references:
+  - type: software
+    title: "PipelineHalt: Halting on Paper–Lean Drift and Asking Instead of Guessing"
+    repository-code: "https://github.com/BenFrohman/PipelineHalt"
+    doi: "10.5281/zenodo.23927311"
+    authors:
+      - family-names: Frohman
+        given-names: Benjamin Stanley
+  - type: software
+    title: "Titan-Audit: Lean 4 Axiom & Vacuity Firewall"
+    repository-code: "https://github.com/BenFrohman/titan-audit"
+    doi: "10.5281/zenodo.24293479"
+    authors:
+      - family-names: Frohman
+        given-names: Benjamin Stanley
+  - type: software
+    title: "RecurringAlignment: Lexical Drift Detection and In-Context Realignment for AI-Assistant Conversations"
+    repository-code: "https://github.com/BenFrohman/RecurringAlignment"
+    doi: "10.5281/zenodo.23867097"
+    authors:
+      - family-names: Frohman
+        given-names: Benjamin Stanley

@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Gate 6 of 7: PipelineHalt paper-claim vs Lean-statement alignment. Compares the anchor (paper claims) with
+# the live Lean declarations and flags SILENT, NARROWER, CONDITIONAL and AMBIGUOUS claims. It never
+# auto-corrects. Exit 0 aligned, 1 drift above --max-drift, 2 HALT (open questions for the author), 3 usage.
+# Any non-zero exit fails this job: a HALT is relayed to the human verbatim, never answered by an agent.
+# PipelineHalt is public: no token, no report-only mode.
+# Rewritten from the 20 in-repo pipelinehalt.yml copies (e.g. p2q-jumps-lean@1f2b324e8d1e), which assumed a
+# private PipelineHalt and a secret token; source of truth BenFrohman/PipelineHalt@f6dde4f594a3.
+name: pipelinehalt
+on:
+  workflow_call:
+    inputs:
+      anchor:
+        description: Paper-claims anchor (JSON, Markdown or LaTeX), relative to the repository root
+        type: string
+        default: .pipelinehalt/anchor.json
+      lean:
+        description: Space-separated Lean paths or roots to compare against
+        type: string
+        default: "."
+      max-drift:
+        description: Drift threshold for exit 1 once all questions are answered
+        type: string
+        default: "0.25"
+      pipelinehalt-ref:
+        description: BenFrohman/PipelineHalt ref to run (pin a commit SHA)
+        type: string
+        default: f6dde4f594a3b5cbaecdb01952da110901af7347
+permissions:
+  contents: read
+jobs:
+  alignment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BenFrohman/PipelineHalt
+          ref: ${{ inputs.pipelinehalt-ref }}
+          path: _pipelinehalt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build PipelineHalt (public; no token)
+        working-directory: _pipelinehalt
+        run: npm ci && npm run build
+      - name: PipelineHalt check (HALT and drift fail the job; questions go to the author)
+        env:
+          ANCHOR: ${{ inputs.anchor }}
+          LEAN_PATHS: ${{ inputs.lean }}
+          MAX_DRIFT: ${{ inputs.max-drift }}
+        run: |
+          mkdir -p pipelinehalt-out
+          lean_args=()
+          for p in $LEAN_PATHS; do lean_args+=(--lean "$p"); done
+          set +e
+          node _pipelinehalt/dist/src/bin.js check --ci --anchor "$ANCHOR" "${lean_args[@]}" --max-drift "$MAX_DRIFT" \
+            --report-md pipelinehalt-out/pipelinehalt-report.md --report-json pipelinehalt-out/pipelinehalt-report.json \
+            --pending pipelinehalt-out/pipelinehalt-pending.json
+          rc=$?
+          set -e
+          if [ -f pipelinehalt-out/pipelinehalt-report.md ]; then cat pipelinehalt-out/pipelinehalt-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          case "$rc" in
+            0) echo "PipelineHalt: aligned" ;;
+            1) echo "::error::PipelineHalt: drift above $MAX_DRIFT. Report it to the author; do not edit claims or Lean to hide it." ;;
+            2) echo "::error::PipelineHalt HALT: open questions in pipelinehalt-pending.json. Relay them to the author verbatim; never answer them yourself." ;;
+            *) echo "::error::PipelineHalt usage error (exit $rc)" ;;
+          esac
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pipelinehalt-${{ github.sha }}
+          path: pipelinehalt-out/
+          if-no-files-found: warn

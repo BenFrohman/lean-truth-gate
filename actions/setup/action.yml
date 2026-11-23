@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Internal composite action used by every lean-truth-gate reusable workflow. Called as `$/actions/setup`,
+# so it resolves to lean-truth-gate at the SAME commit as the calling reusable workflow: the scripts a consumer
+# runs are exactly the scripts of the lean-truth-gate ref it pinned.
+name: lean-truth-gate setup
+description: Export LTG (this checkout's scripts/ directory) and optionally install elan with no default toolchain.
+inputs:
+  install-elan:
+    description: Install elan; the toolchain then comes from the consumer's own lean-toolchain file.
+    required: false
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Export LTG (lean-truth-gate scripts at this commit)
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        ltg="$(cd "$ACTION_PATH/../.." && pwd)/scripts"
+        test -f "$ltg/cert-bundle.sh"
+        echo "LTG=$ltg" >> "$GITHUB_ENV"
+        echo "lean-truth-gate scripts: $ltg"
+    - name: Install elan (toolchain pinned by the consumer's lean-toolchain)
+      if: inputs.install-elan == 'true'
+      shell: bash
+      run: |
+        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"

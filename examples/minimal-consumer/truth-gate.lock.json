@@ -1,0 +1,50 @@
+{
+  "schema": "pipelinehalt/truth-gate-lock/v1",
+  "semantics": "MinimalConsumer/Semantics.lean",
+  "roots": [
+    "MinimalConsumer.Semantics"
+  ],
+  "prefixes": [
+    "MinimalConsumer"
+  ],
+  "paperClaim": {
+    "name": "MinimalConsumer.paper_claim",
+    "sourceSha256": "abc6186a850e18b7b962474ebf715dc25b436ac6b72f66cc4ecc95fc6a2d61c5",
+    "exprSha256": "7f8246ff0382a8f9e91aefc3226e67e13ed5a2eea1396cd33f1d1ef8fe0eafc0",
+    "hash64": "10175988515499955068",
+    "provenance": {
+      "paper": "paper/paper.tex",
+      "sha256": "37cd3371208b706431bd9f9663252bcd1d20a46cd99fffcbd5c1112705d761b6",
+      "section": "Theorem 1 (thm:main)",
+      "quote": "For all natural numbers $a$ and $b$, $a + b = b + a$"
+    }
+  },
+  "correspondence": {
+    "name": "MinimalConsumer.intended_correspondence",
+    "formal": "MinimalConsumer.formal_claim",
+    "direction": "iff",
+    "sourceSha256": "d8af500c140b408d53610c2e603d7897181268bb921bb8acb46631a4225c0dbd",
+    "typeSha256": "6fbad43a0b777b543bc7fc557c0298a582b76ca32c31335bf944568443ab89f6",
+    "hash64": "830662709"
+  },
+  "dependencies": {},
+  "axioms": [],
+  "headlines": [
+    "MinimalConsumer.headline"
+  ],
+  "auxiliary": {},
+  "paperSource": {
+    "source": "paper/paper.tex",
+    "claims": [
+      "thm:main"
+    ],
+    "clarifications": {}
+  },
+  "commit": "(no git)",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "approval": {
+    "approvedBy": "example (test only; not an author approval)",
+    "approvedAt": "2026-11-23T20:30:00Z",
+    "digest": "99fecf875013ced2f4ab29f4148932b6175b60bb25afddc8651fbbe774f2e273"
+  }
+}

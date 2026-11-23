@@ -1,0 +1,21 @@
+lean-truth-gate
+Copyright (c) 2026 Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)
+
+This work is licensed under the Apache License 2.0 (see LICENSE). Any use, reproduction, or
+redistribution, in whole or in part, must retain this NOTICE and credit Benjamin Stanley Frohman as the
+author. If you use this work in a publication, or in an agent or CI pipeline whose results you publish,
+please cite it (see CITATION.cff).
+
+lean-truth-gate collects CI gates, scripts, schemas and agent skills that Benjamin Stanley Frohman
+designed for his Lean 4 formalizations. It composes, and does not replace, these separately citable
+tools by the same author:
+
+  PipelineHalt (Apache-2.0)        https://github.com/BenFrohman/PipelineHalt
+                                   DOI 10.5281/zenodo.23927311 (README badge; CITATION.cff lists 10.5281/zenodo.23927310)
+  titan-audit (Apache-2.0)         https://github.com/BenFrohman/titan-audit
+                                   software v1.2.0 DOI 10.5281/zenodo.24293479; whitepaper DOI 10.5281/zenodo.23630648
+  RecurringAlignment (MIT)         https://github.com/BenFrohman/RecurringAlignment
+                                   DOI 10.5281/zenodo.23867097 (referenced only; no RecurringAlignment code is included)
+
+Files vendored from the author's public repositories are listed, with source repository and commit,
+in docs/PROVENANCE.md.
