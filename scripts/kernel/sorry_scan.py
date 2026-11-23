@@ -6,18 +6,52 @@
 native_decide and axiom declarations.  Prints each hit; exits 1 if any are found."""
 import re, subprocess, sys
 def strip(s):
-    out = []; i = 0; d = 0
-    while i < len(s):
-        if s.startswith('/-', i): d += 1; i += 2; continue
-        if d and s.startswith('-/', i): d -= 1; i += 2; continue
-        if d: i += 1; continue
-        if s.startswith('--', i):
-            j = s.find('\n', i); i = len(s) if j < 0 else j; continue
-        if s[i] == '"':
-            j = i + 1
-            while j < len(s) and s[j] != '"': j += 2 if s[j] == '\\' else 1
-            out.append('""'); i = j + 1; continue
-        out.append(s[i]); i += 1
+    """Blank comments, string and char literal contents, keeping code inside string
+    interpolations `{...}` (so `s!"{sorry}"` is still caught) and every newline (so line
+    numbers match the file)."""
+    out = []; n = len(s); i = 0
+    ident = lambda c: c.isalnum() or c in "_'!?.\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"
+    def nl(a, b): out.append('\n' * s.count('\n', a, b))
+    def string(i):  # s[i] == '"'; returns index after the closing quote
+        out.append('"'); j = i + 1
+        while j < n and s[j] != '"':
+            if s[j] == '\\': j += 2; continue
+            if s[j] == '{':
+                mark = len(out); k = code(j + 1, stop='}')
+                if k is not None: j = k + 1; continue
+                del out[mark:]  # unbalanced brace: a literal '{', not an interpolation
+            if s[j] == '\n': out.append('\n')
+            j += 1
+        out.append('"'); return j + 1
+    def code(i, stop=None):
+        depth = 0; d = 0
+        while i < n:
+            if s.startswith('/-', i): d += 1; i += 2; continue
+            if d and s.startswith('-/', i): d -= 1; i += 2; continue
+            if d:
+                if s[i] == '\n': out.append('\n')
+                i += 1; continue
+            if s.startswith('--', i):
+                j = s.find('\n', i); i = n if j < 0 else j; continue
+            c = s[i]
+            if c == '"': i = string(i); continue
+            if c == 'r' and (i == 0 or not ident(s[i - 1])):
+                m = re.match(r'r(#*)"', s[i:])
+                if m:
+                    end = s.find('"' + m.group(1), i + len(m.group(0)))
+                    end = n if end < 0 else end + 1 + len(m.group(1))
+                    nl(i, end); out.append('""'); i = end; continue
+            if c == "'" and (i == 0 or not ident(s[i - 1])):
+                m = re.match(r"'(\\u\{[0-9a-fA-F]+\}|\\x[0-9a-fA-F]{2}|\\.|[^\\'\n])'", s[i:])
+                if m: out.append("' '"); i += len(m.group(0)); continue
+            if stop:
+                if c == '{': depth += 1
+                elif c == '}':
+                    if depth == 0: out.append(' '); return i
+                    depth -= 1
+            out.append(c); i += 1
+        return None if stop else i
+    code(0)
     return ''.join(out)
 files = subprocess.check_output(['git', 'ls-files', '*.lean']).decode().split()
 bad = []

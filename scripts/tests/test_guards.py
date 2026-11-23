@@ -64,6 +64,23 @@ class SorryScan(unittest.TestCase):
             for script in ("check_no_sorry.py", "kernel/sorry_scan.py"):
                 self.assertEqual(py(script, cwd=d).returncode, 0, script)
 
+    def test_interpolated_code_is_scanned_and_nested_strings_ignored(self):
+        # A string inside an interpolation is still a string; code inside `{...}` is still code.
+        ok = 'def m (a : Nat) : String := s!"x {if a == 0 then " (sorry / native' + '_decide)" else ""} y"\n'
+        with tempfile.TemporaryDirectory() as d:
+            put(os.path.join(d, "A.lean"), ok + "def c : Char := '\"'\ndef e : String := \"brace { only\"\n")
+            git_repo(d)
+            for script in ("check_no_sorry.py", "kernel/sorry_scan.py"):
+                r = py(script, cwd=d)
+                self.assertEqual(r.returncode, 0, (script, r.stdout))
+        with tempfile.TemporaryDirectory() as d:
+            put(os.path.join(d, "A.lean"), '/- a\n  b -/\ndef s : String := s!"{sorry}"\n')
+            git_repo(d)
+            for script in ("check_no_sorry.py", "kernel/sorry_scan.py"):
+                r = py(script, cwd=d)
+                self.assertEqual(r.returncode, 1, script)
+                self.assertIn("A.lean:3:", r.stdout, script)  # line numbers survive block comments
+
 class AxiomAudit(unittest.TestCase):
     def test_only_standard_axioms_pass(self):
         with tempfile.TemporaryDirectory() as d:
