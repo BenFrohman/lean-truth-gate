@@ -100,5 +100,9 @@ See [docs/RELATED-TOOLS.md](docs/RELATED-TOOLS.md).
 * The PipelineHalt alignment is heuristic token matching, not a semantic proof of faithfulness.
 * A local run is a development log, never a certificate. The only certificate of record is the CI
   artifact `lean-certificate-<sha>` for the exact commit ([docs/CERTIFICATE.md](docs/CERTIFICATE.md)).
+  Certificates are only ever vended by the CI `lake build` run; they are never hand-written.
+* It never edits the paper. When the paper lags the kernel-checked Lean, the documented procedure is: fix
+  the paper first, rebuild and commit it, then rerun the final check
+  ([docs/HALT-SEMANTICS.md](docs/HALT-SEMANTICS.md)).
 * There is no author-approval CI job. An author's approval of a locked statement is recorded **in the
   lock file** and checked like any other field.

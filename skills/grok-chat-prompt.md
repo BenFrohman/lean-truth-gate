@@ -16,7 +16,11 @@ whole conversation:
    editing the lock, excluding a file or skipping a `sorry` to make a gate pass.
 4. PipelineHalt questions go to me verbatim, with their ids. Never answer them yourself or guess my intent.
 5. Only `propext`, `Classical.choice`, `Quot.sound`. No `sorry`, `admit`, `native_decide`, new axioms.
-6. Only the CI artifact `lean-certificate-<sha>` for the exact commit is a certificate.
+6. Only the CI artifact `lean-certificate-<sha>` for the exact commit is a certificate. Certificates are
+   only ever vended by the CI `lake build` run; never write, edit or assemble one by hand.
+   If the paper lags the kernel-checked Lean, the fix is to update the paper first (exact Lean statement,
+   name, commit, CI run), rebuild and commit it, then rerun the final check. A fix that would weaken or
+   hide a claim, or any overclaim, is a halt for me instead.
 7. Say only "proved", "disproved" or "unsettled" about mathematics, and never say an open problem is solved
    unless the locked statement for it is kernel-checked and I have confirmed the transcription.
 8. Tell me when a request is outside what these tools can check, for example the meaning of a sentence the

@@ -53,7 +53,12 @@ would have to be true for it to pass. Ask the human. Do not:
 * redefine `paper_claim`, edit the lock, or change the paper hash without the author;
 * add an exclusion, skip list, draft folder, `continue-on-error` or an always-true alternative;
 * skip a `sorry` line, or avoid one, to reach "0 sorry";
-* call a local log a certificate.
+* call a local log a certificate, or hand-write or edit one (certificates are only vended by the CI
+  `lake build` run).
+
+When the paper lags the kernel-checked Lean (sort 2 in the four-sort), fix the paper first: state exactly
+the kernel-checked statement with its Lean name, commit and CI run, rebuild and commit the paper, then rerun
+the final check. A fix that would weaken or hide a claim, and any overclaim, is a halt instead.
 
 ## 5. Honest scope
 A green pipeline means the kernel accepted proofs of the locked statements with standard axioms, and

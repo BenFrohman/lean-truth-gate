@@ -20,10 +20,11 @@
   exact issue**. It never edits the paper or the Lean code to make itself pass.
 * Honest scope: it compares statements as written and cannot recover intent the paper never wrote down.
 
-## Author's standing rule for his own repositories (not enforced by the gate)
-When the gate finds the paper behind the kernel (sort 2), fix the paper first, rebuild and commit it, then
-rerun so the same drift cannot return. A fix that would weaken or hide a claim, and every overclaim
-(sort 3), is a halt for the author.
+## Procedure after a sort-2 halt (paper behind the kernel)
+Fix the paper first (state exactly the kernel-checked Lean statement with its name, commit and CI run),
+rebuild and commit it, then rerun the final check so the same drift cannot return. The gate never edits
+anything itself. A fix that would weaken or hide a claim, and every overclaim (sort 3), is a halt for the
+author. The four-sort reads only certificates vended by the CI `lake build` run, never hand-written ones.
 
 ## Until the import
 `four-sort.yml` fails with `four-sort not imported`. A gate that did not run never passes, so the full

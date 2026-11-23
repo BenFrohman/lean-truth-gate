@@ -5,6 +5,8 @@ the `certify` gate from a fresh CI run on that exact commit.** A local run of `c
 `local-dev-logs/<YYYYmmdd-HHMMSS-CT>-<commit>/` with `NOT-THE-OFFICIAL-CERTIFICATE.txt`. That is a
 development log, whether it passed or not. A failed CI run uploads `lean-attempt-FAILED-NOT-A-CERTIFICATE-<sha>`.
 
+**Certificates are only ever vended by the CI `lake build` run.** The `lean-certificate-<sha>` artifact is produced by the `certify` gate's own `lake build` on the exact commit and uploaded by that job. Nobody (agent, script or person) writes, edits, assembles or re-signs a certificate by hand, and no local log, screenshot or pasted output is ever presented as one.
+
 ## Contents (schema: [formats/certificate.schema.json](../formats/certificate.schema.json))
 | File | Content |
 |---|---|

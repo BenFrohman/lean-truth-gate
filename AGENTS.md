@@ -23,18 +23,17 @@ repository that uses lean-truth-gate, or adding lean-truth-gate to one. Load
 6. **Never rebuild Mathlib or clear caches.** Use the repository's `lean-toolchain`, `lake-manifest.json`
    and `lake exe cache get`.
 7. **A local log is not a certificate.** Only the CI artifact `lean-certificate-<sha>` for the exact commit
-   is the certificate of record.
+   is the certificate of record, and certificates are only ever vended by the CI `lake build` run: never
+   hand-written, edited or assembled by an agent.
 8. **Honest scope.** These gates cannot recover intent the paper never wrote down. PipelineHalt's matching
    is heuristic. Never claim an open problem is solved. Report mathematics only as proved, disproved or
    unsettled.
 
 ## When the paper is behind the kernel
 
-If a check shows that the paper understates what is kernel-checked (a result proved in Lean but described
-as unproved or "not Lean"), the author's standing rule for his own repositories is to fix the paper first,
-rebuild and commit it, then rerun the check. The exception is a fix that would weaken or hide a claim, or
-any overclaim (paper says proved, kernel does not). Those are a HALT for the author. Other projects should
-decide their own rule; the gates only report.
+**When the paper lags the kernel-checked Lean, fix the paper first.** If a gate (most often the final four-sort) shows the paper understating what is kernel-checked on the exact commit (a result proved in Lean but described as unproved, "not Lean", retracted or weaker), the procedure is: (1) fix the paper so it states exactly the kernel-checked Lean statement, citing its Lean name, commit and CI run; (2) rebuild the paper (PDF) and commit the source and the rebuilt file; (3) rerun the final check on the new commit, so it passes and the same drift cannot return. Exceptions, which are a HALT for the author: any change that would weaken, narrow, condition or hide a claim, and every overclaim (the paper says proved, the kernel does not).
+
+The gates themselves never edit the paper or the Lean code; they report, and the fix is a normal commit.
 
 ## Running the gates locally (development logs only)
 
