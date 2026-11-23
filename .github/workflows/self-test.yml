@@ -54,6 +54,9 @@ jobs:
         working-directory: _pipelinehalt
         run: npm ci && npm run build
       - name: Certificate script (local mode is a development log, never a certificate)
+        env:
+          PROJECT_DIR: examples/minimal-consumer
+          AXIOM_AUDIT: AxiomAudit.lean
         run: bash ../../scripts/cert-bundle.sh
       - name: Kernel checks (build, coverage, sorry scan, collectAxioms, external checker)
         run: |

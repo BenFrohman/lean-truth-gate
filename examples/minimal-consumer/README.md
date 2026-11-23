@@ -20,7 +20,7 @@ Local development check (not a certificate):
 
 ```sh
 lake build                                   # includes the in-build lock audit
-LTG=../../scripts PROJECT_DIR=. AXIOM_AUDIT=AxiomAudit.lean bash ../../scripts/cert-bundle.sh
+PROJECT_DIR=examples/minimal-consumer AXIOM_AUDIT=AxiomAudit.lean bash ../../scripts/cert-bundle.sh  # PROJECT_DIR is relative to the git root
 PIPELINEHALT="node <PipelineHalt>/dist/src/bin.js" bash ../../scripts/truth-gate.sh .
 pipelinehalt check --anchor .pipelinehalt/anchor.json --lean MinimalConsumer --ci
 ```
