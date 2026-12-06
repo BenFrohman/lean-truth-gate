@@ -6,9 +6,8 @@ They're meant for people and AI agents doing formalization work.
 Author: Benjamin Stanley Frohman ([ORCID 0009-0006-7068-3718](https://orcid.org/0009-0006-7068-3718)) ·
 License: Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) · Cite: [CITATION.cff](CITATION.cff)
 
-> Status: 0.1.0, assembled from the author's working CI. The final four-way sort gate is a **placeholder**
-> until it is imported from its own pull request ([docs/FOUR-SORT.md](docs/FOUR-SORT.md)). Until then a full
-> pipeline halts at the last mile by design.
+> Status: 0.1.0, assembled from the author's working CI, including the imported final four-way sort
+> gate ([docs/FOUR-SORT.md](docs/FOUR-SORT.md)).
 
 ## What it does
 
@@ -25,7 +24,7 @@ one passed, and any red gate is a **halt**: the pipeline stops and reports the e
 | 4 | [`kernel-certificate`](.github/workflows/kernel-certificate.yml) | an uncovered `.lean` file; a theorem with a nonstandard axiom (`collectAxioms` over every theorem built); a module failing external kernel replay; no checker available |
 | 5 | [`truth-gate`](.github/workflows/truth-gate.yml) | the certificate not inhabiting the author-approved, locked `paper_claim`: alias or `Iff.rfl` correspondence, paper hash or quote drift, edited lock, stale base; reported in four failure classes |
 | 6 | [`pipelinehalt`](.github/workflows/pipelinehalt.yml) | paper claims SILENT, NARROWER, CONDITIONAL or AMBIGUOUS against the Lean statements; open questions are a HALT for the author |
-| 7 | [`four-sort`](.github/workflows/four-sort.yml) (final) | **placeholder**: the last-mile sort of every paper claim into proved / wrongly retracted / overclaimed / worded differently |
+| 7 | [`four-sort`](.github/workflows/four-sort.yml) (final) | a paper claim that is not PROVED, EXTERNAL or NOT-CLAIMED: wrongly retracted, overclaimed, worded differently from the Lean statement, or missing a recorded alignment |
 
 [`lean-truth-gate.yml`](.github/workflows/lean-truth-gate.yml) chains all seven. Details are in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -72,10 +71,10 @@ Grok chats, Grok Bot and CLI agents: start with [AGENTS.md](AGENTS.md) and
 .github/workflows/   reusable gates (workflow_call) + the chained pipeline + this repo's self-test
 actions/setup/       internal composite action: exposes scripts/ at the pinned commit, installs elan
 scripts/             gate scripts (header, no-skip, coverage, sorry scans, cert-bundle, kernel audit,
-                     external checker, Truth Gate runners and classifier) + fixture tests
+                     external checker, Truth Gate runners and classifier, final 4-sort) + fixture tests
 formats/             lock schemas (canonical + legacy) and the certificate schema
 templates/           Semantics.lean, AxiomAudit.lean, lakefile snippet, observation pass, NOTICE,
-                     header policy example, consumer workflow
+                     header policy example, consumer workflow, four-sort claim-map template
 skills/              agent-facing skills: lean-truth-gate, lean-semantics-lock, PipelineHalt chat
                      protocol, titan-audit, lean-standard-stack, RecurringAlignment pointer
 docs/                architecture, halt semantics, lock formats and migration, certificate contract,
@@ -97,6 +96,8 @@ See [docs/RELATED-TOOLS.md](docs/RELATED-TOOLS.md).
 ## What it does not do
 
 * It doesn't prove anything about mathematics beyond what the kernel checked for the locked statements.
+* The four-sort gate checks recorded paper-vs-Lean statement alignment and halts on mismatch; it does not
+  recover unwritten intent and does not certify mathematics beyond the kernel check.
 * The PipelineHalt alignment is heuristic token matching, not a semantic proof of faithfulness.
 * A local run is a development log, never a certificate. The only certificate of record is the CI
   artifact `lean-certificate-<sha>` for the exact commit ([docs/CERTIFICATE.md](docs/CERTIFICATE.md)).

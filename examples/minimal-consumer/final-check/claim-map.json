@@ -1,0 +1,46 @@
+{
+  "schema": "lean-truth-gate/four-sort-claim-map/v1",
+  "config": {
+    "paper": "paper/paper.tex",
+    "envs": [
+      "theorem",
+      "lemma",
+      "proposition",
+      "corollary",
+      "conjecture",
+      "hypothesis",
+      "remark",
+      "claim",
+      "fact"
+    ],
+    "lean_imports": [
+      "MinimalConsumer"
+    ],
+    "lean_open": [
+      "MinimalConsumer"
+    ],
+    "lean_cmd": [
+      "lake",
+      "env",
+      "lean"
+    ]
+  },
+  "claims": [
+    {
+      "id": "nolabel:theorem:c4bfae7185f3",
+      "kind": "theorem",
+      "title": "thm:main",
+      "disposition": "proved",
+      "lean": [
+        "MinimalConsumer.headline"
+      ],
+      "relation": "exact",
+      "paper_sha256": "c4bfae7185f341937919c6f93e0d9866727ed4713efa7b3e2eda91af8fed2ff2",
+      "lean_expected": {
+        "MinimalConsumer.headline": "MinimalConsumer.paper_claim"
+      },
+      "reviewed": "example (test only; not an author approval), 2026-12-05 America/Chicago",
+      "note": "The paper's Theorem 1 is the public headline obtained by intended_correspondence.mp. The paper has no \\label, so the claim id is the nolabel form of the normalized statement."
+    }
+  ]
+}

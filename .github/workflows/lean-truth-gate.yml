@@ -4,7 +4,7 @@
 #
 # The whole harness, in gate order. Each gate runs only after the previous one passed:
 #   1 lean-header -> 2 no-skip -> 3 certify -> 4 kernel-certificate -> 5 truth-gate -> 6 pipelinehalt
-#   -> 7 four-sort (final, last mile; placeholder until imported, and it halts until then)
+#   -> 7 four-sort (final, last mile)
 # A red gate is a HALT: state the issue and ask the author. Never weaken or cloak a statement, never skip a
 # sorry, never edit the lock or the paper to turn a gate green without the author's say-so.
 # There is no author-approval job: approval of a locked statement is recorded by the author IN the lock file.
@@ -60,9 +60,13 @@ on:
         type: string
         default: "0.25"
       paper:
-        description: Paper source for the final four-sort gate (reserved until it is imported)
+        description: Override the paper path from the four-sort claim-map config (relative to the project)
         type: string
         default: ""
+      claim-map:
+        description: Four-sort claim map, relative to the project
+        type: string
+        default: final-check/claim-map.json
       pipelinehalt-ref:
         description: BenFrohman/PipelineHalt ref (pin a commit SHA)
         type: string
@@ -113,3 +117,5 @@ jobs:
     with:
       project: ${{ inputs.project }}
       paper: ${{ inputs.paper }}
+      claim-map: ${{ inputs.claim-map }}
+      build-artifact: lake-build-${{ github.sha }}

@@ -24,5 +24,6 @@ jobs:
       author: "Your Name"
       project: "."
       axiom-audit: AxiomAudit.lean
+      claim-map: final-check/claim-map.json
       anchor: .pipelinehalt/anchor.json
       lean: "."

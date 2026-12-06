@@ -66,6 +66,14 @@ jobs:
           name: lean-certificate-${{ github.sha }}
           path: cert-out/
           if-no-files-found: error
+      - name: Hand the built oleans to the four-sort gate (passed runs only; not a certificate)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lake-build-${{ github.sha }}
+          path: ${{ inputs.project }}/.lake/build/lib/
+          retention-days: 3
+          if-no-files-found: error
       - name: Upload record of a failed attempt (NOT a certificate)
         if: failure()
         uses: actions/upload-artifact@v4

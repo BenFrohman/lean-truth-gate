@@ -1,0 +1,13 @@
+{
+  "schema": "lean-truth-gate/four-sort-claim-map/v1",
+  "config": {
+    "paper": "paper/paper.tex",
+    "envs": ["theorem", "lemma", "proposition", "corollary", "conjecture", "hypothesis", "remark", "claim", "fact"],
+    "lean_imports": ["MyPackage"],
+    "lean_open": ["MyPackage"],
+    "lean_cmd": ["lake", "env", "lean"],
+    "external_sections": [],
+    "retraction_macros": []
+  },
+  "claims": []
+}

@@ -3,34 +3,75 @@
 # Authors: Benjamin Stanley Frohman
 #
 # Gate 7 of 7 (FINAL, last mile): four-way paper-vs-kernel sort.
+# Imported from BenFrohman/p2q-jumps-lean@b099edaf4bb5ebce423734300c03db8c1bd6be8c
+# (.github/workflows/final-4sort.yml), adapted: project / paper / claim-map inputs, scripts from
+# $/actions/setup, oleans restored under the consumer's project directory. No project-specific paths.
 #
-#   >>> PLACEHOLDER - TO BE IMPORTED FROM THE 4-SORT PR <<<
-#
-# The implementation is being built on branch feat/final-4sort-gate of BenFrohman/p2q-jumps-lean and will be
-# imported here only after that PR has passed its own review. Nothing below is an implementation, and this
-# placeholder does not guess one. Contract: docs/FOUR-SORT.md.
-#
-# Until the import, this job FAILS on purpose: a gate that did not run never passes. A pipeline that includes
-# the final gate therefore halts at the last mile with the message below instead of reporting a green build.
+# Runs only after the earlier gates passed. It never edits the paper, the Lean sources or the claim
+# map: it reports, and exits non-zero unless every paper claim is PROVED, EXTERNAL or NOT-CLAIMED.
+# See docs/FOUR-SORT.md. Certificates used here are the oleans from the CI lake build, never a
+# hand-written record.
 name: four-sort
 on:
   workflow_call:
     inputs:
       project:
-        description: Lake project directory (reserved for the imported gate)
+        description: Lake project directory (relative to the repository root)
         type: string
         default: "."
       paper:
-        description: Paper source the gate will read (reserved for the imported gate)
+        description: Override the paper path from the claim-map config (relative to the project)
         type: string
         default: ""
+      claim-map:
+        description: Claim map path, relative to the project
+        type: string
+        default: final-check/claim-map.json
+      build-artifact:
+        description: Artifact name holding .lake/build/lib from the certify job (required)
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
   four-sort:
     runs-on: ubuntu-latest
     steps:
-      - name: Final four-way sort (placeholder; halts)
+      - uses: actions/checkout@v4
+      - uses: $/actions/setup
+      - name: Get Mathlib cache (from the committed lake-manifest.json; never rebuilds Mathlib)
+        working-directory: ${{ inputs.project }}
         run: |
-          echo "::error title=four-sort not imported::The final 4-sort last-mile gate has not been imported into lean-truth-gate yet (see docs/FOUR-SORT.md). HALT: this is not a pass."
-          exit 1
+          git diff --quiet HEAD -- lake-manifest.json lean-toolchain
+          if grep -q '"name": *"mathlib"' lake-manifest.json; then lake exe cache get; fi
+      - name: Restore the oleans built by the certify job (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.build-artifact }}
+          path: ${{ inputs.project }}/.lake/build/lib
+      - name: Final 4-sort (report and halt only)
+        env:
+          PAPER: ${{ inputs.paper }}
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/4sort-out"
+          extra=()
+          if [ -n "$PAPER" ]; then extra+=(--paper "$PAPER"); fi
+          python3 "$LTG/final_4sort.py" --project "${{ inputs.project }}" --map "${{ inputs.claim-map }}" \
+            "${extra[@]}" --sha "${{ github.sha }}" \
+            --out "$GITHUB_WORKSPACE/4sort-out/4sort-report-${{ github.sha }}" 2>&1 \
+            | tee "$GITHUB_WORKSPACE/4sort-out/4sort-console.log"
+      - name: Job summary
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/4sort-out/4sort-report-${{ github.sha }}/4sort-report.md"
+          if [ -f "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          else echo "No 4-sort report was written (see the previous step's log)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload 4-sort report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4sort-report-${{ github.sha }}
+          path: ${{ github.workspace }}/4sort-out/
+          if-no-files-found: error

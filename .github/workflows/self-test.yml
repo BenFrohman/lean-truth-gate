@@ -76,3 +76,8 @@ jobs:
         run: bash ../../scripts/truth-gate.sh .
       - name: PipelineHalt alignment
         run: node "$GITHUB_WORKSPACE/_pipelinehalt/dist/src/bin.js" check --ci --anchor .pipelinehalt/anchor.json --lean MinimalConsumer
+      - name: Final 4-sort (live Lean query on the oleans this job just built)
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/4sort-out"
+          python3 "$GITHUB_WORKSPACE/scripts/final_4sort.py" --project examples/minimal-consumer             --map final-check/claim-map.json --sha "${{ github.sha }}"             --out "$GITHUB_WORKSPACE/4sort-out/4sort-report-${{ github.sha }}"

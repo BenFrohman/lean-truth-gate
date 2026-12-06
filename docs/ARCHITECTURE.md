@@ -17,7 +17,7 @@ Every reusable workflow can also be called on its own.
 | 4 | `kernel-certificate.yml` | `check_no_skips.py`, `check_lean_coverage.py`, `kernel/sorry_scan.py`, `kernel/gen_audit.py`, `kernel/check_audit.py`, `kernel/leanchecker_exact.sh` | `kernel-certificate-<sha>` |
 | 5 | `truth-gate.yml` | `truth_gate_classify.py lint` / `stale-base`, `truth-gate.sh` → `verify-lock.sh` (canonical) or `verify-lock-legacy.sh` + `truth_gate_check.py` (legacy) → `truth_gate_classify.py report` | `truth-gate-report-<sha>` |
 | 6 | `pipelinehalt.yml` | PipelineHalt CLI (`check --ci`) from the public repo at a pinned SHA | `pipelinehalt-<sha>` |
-| 7 | `four-sort.yml` | **placeholder**; see [FOUR-SORT.md](FOUR-SORT.md) | none yet |
+| 7 | `four-sort.yml` | last-mile paper-vs-Lean sort; see [FOUR-SORT.md](FOUR-SORT.md) | `scripts/final_4sort.py` |
 
 ## Why this order
 1. **Headers** are cheap and catch an unattributed file before anything else runs.

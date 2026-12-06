@@ -44,7 +44,7 @@ work on is the paper side. Change nothing during this step.
 | truth-gate | `STALE-BASE` | judged against an old `main` | update the branch; not a math failure |
 | pipelinehalt | exit 2 `HALT` | open questions | relay every question **verbatim with its id**; never answer it yourself |
 | pipelinehalt | exit 1 drift | drift above threshold after answers | report; never edit claims or Lean to lower the score |
-| four-sort | `four-sort not imported` | final gate placeholder | expected until import; report it, do not bypass it |
+| four-sort | OVERCLAIM / WRONGLY-RETRACTED / WORDING-DRIFT / UNMAPPED / UNJUDGED / MAP-ORPHAN | last-mile paper-vs-Lean sort | halt; PAPER-FIX means fix the paper first and rerun; HUMAN is for the author; never weaken a claim |
 
 ## 4. The halt rule
 On any red gate: stop, then report the gate, the class, the exact message, the file and line, and what
