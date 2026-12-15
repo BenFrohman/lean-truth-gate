@@ -36,7 +36,7 @@
   "paperSource": {
     "source": "paper/paper.tex",
     "claims": [
-      "thm:main"
+      "theorem-1"
     ],
     "clarifications": {}
   },
@@ -44,7 +44,8 @@
   "toolchain": "leanprover/lean4:v4.26.0",
   "approval": {
     "approvedBy": "example (test only; not an author approval)",
-    "approvedAt": "2026-11-23T20:30:00Z",
-    "digest": "99fecf875013ced2f4ab29f4148932b6175b60bb25afddc8651fbbe774f2e273"
+    "approvedAt": "2026-12-14T23:50:00Z",
+    "digest": "38b964e39ab152b39af4fbc3cb1f605751f3bbaaebc6c2051d0a712fd3d4f1c8",
+    "note": "Example fixture only. Digest recomputed after paperSource.claims was corrected from the paper title thm:main to the anchor claim id theorem-1. No author approval is implied."
   }
 }
