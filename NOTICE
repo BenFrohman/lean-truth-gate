@@ -12,7 +12,7 @@ tools by the same author:
 
   PipelineHalt (Apache-2.0)        https://github.com/BenFrohman/PipelineHalt
                                    DOI 10.5281/zenodo.23927311 (README badge; CITATION.cff lists 10.5281/zenodo.23927310)
-  titan-audit (Apache-2.0)         https://github.com/BenFrohman/titan-audit
+  titan-audit (Apache-2.0)         https://doi.org/10.5281/zenodo.24293479
                                    software v1.2.0 DOI 10.5281/zenodo.24293479; whitepaper DOI 10.5281/zenodo.23630648
   RecurringAlignment (MIT)         https://github.com/BenFrohman/RecurringAlignment
                                    DOI 10.5281/zenodo.23867097 (referenced only; no RecurringAlignment code is included)
