@@ -5,7 +5,7 @@ description: Strict harness for a functional Lean 4 environment and for migratin
 
 # The standard stack
 
-> Copied from BenFrohman/titan-audit@4b4af1e9e215 agent-skills/lean-standard-stack/SKILL.md. This is the
+> Adapted from the author's standard-stack policy. Related paper: https://doi.org/10.5281/zenodo.24293479. This is the
 > author's own policy for his repositories (identity, header, commit trailer rules). Other projects should
 > keep the environment contract and stop conditions and substitute their own authorship rules.
 

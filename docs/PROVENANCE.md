@@ -5,7 +5,7 @@ All sources are public repositories by Benjamin Stanley Frohman (GitHub `BenFroh
 | Short | Repository @ commit | Commit date (America/Chicago) | License |
 |---|---|---|---|
 | PH | BenFrohman/PipelineHalt @ `f6dde4f594a3b5cbaecdb01952da110901af7347` | 2026-11-17 01:55 CST | Apache-2.0 |
-| TA | BenFrohman/titan-audit @ `4b4af1e9e2156cada1bee279b69789cdbc781498` | 2026-11-17 01:32 CST | Apache-2.0 |
+| TA | Titan-Audit (https://doi.org/10.5281/zenodo.24293479) | 2026-11-17 01:32 CST | Apache-2.0 |
 | RA | BenFrohman/RecurringAlignment @ `ee5a22ab7763c88362a1b06f306bad139814fca7` | 2026-11-10 18:47 CST | MIT (referenced only, no code vendored) |
 | TF | BenFrohman/torus-fourier-ns-lemmas @ `43e250600d88e6047b25cc27d53e8debeac41baf` | 2026-11-17 03:34 CST | Apache-2.0 |
 | P2Q | BenFrohman/p2q-jumps-lean @ `1f2b324e8d1e90d829f6e210e4c259faf2dae0c1` (main, after PR #10) | 2026-11-23 13:58 CST | Apache-2.0 |
@@ -54,7 +54,7 @@ project constants, tokens and private-repo assumptions removed). "New" = written
 | `templates/LEAN_HEADER.frohman-example.md` | P2Q `LEAN_HEADER.md` | verbatim |
 | `templates/AxiomAudit.lean`, `NOTICE.template`, `consumer-workflows/lean-truth-gate.yml` | — | new |
 | `skills/lean-truth-gate/SKILL.md`, `skills/grok-chat-prompt.md`, `skills/recurring-alignment/SKILL.md` | — | new (the last is a pointer to RA) |
-| `skills/titan-audit/SKILL.md` | TA `agent-skills/titan-audit/SKILL.md` | adapted (uses the published action) |
+| `skills/titan-audit/SKILL.md` | TA `agent-skills/titan-audit/SKILL.md` | adapted (describes the published approach) |
 | `skills/lean-standard-stack/SKILL.md`, `StandardStack.lean` | TA `agent-skills/lean-standard-stack/` | verbatim + provenance note |
 | `skills/pipelinehalt/chat-protocol.md` | PH `templates/chat-protocol.md` | verbatim |
 | `skills/lean-semantics-lock/SKILL.md` | SK | verbatim + header and no-approval-job note |
@@ -66,6 +66,6 @@ project constants, tokens and private-repo assumptions removed). "New" = written
 * The Zenodo auto-publish scaffold. lean-truth-gate never publishes anything.
 * Any author-approval CI job. It was removed from the author's practice permanently.
 * Project-specific certificate logs, lock generators (`make-lock*.py`, `verify-lock-L2.py`) and math search scripts.
-* titan-audit's engine, signing and `lean-kernel-gate` (used as a separate action, see RELATED-TOOLS.md),
+* titan-audit's engine, signing and `lean-kernel-gate` (described in RELATED-TOOLS.md),
   and the project-specific `frohmanian-lean-encoding` skill.
 * RecurringAlignment code (MIT; referenced, not vendored).

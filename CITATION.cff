@@ -37,7 +37,6 @@ references:
         given-names: Benjamin Stanley
   - type: software
     title: "Titan-Audit: Lean 4 Axiom & Vacuity Firewall"
-    repository-code: "https://github.com/BenFrohman/titan-audit"
     doi: "10.5281/zenodo.24293479"
     authors:
       - family-names: Frohman

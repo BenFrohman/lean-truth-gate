@@ -86,8 +86,7 @@ examples/            minimal-consumer
 
 * [PipelineHalt](https://github.com/BenFrohman/PipelineHalt) does paper-vs-Lean alignment and provides
   the Truth Gate checker. Gates 5 and 6 build it from its public repository at a pinned commit.
-* [titan-audit](https://github.com/BenFrohman/titan-audit) is a Marketplace Action with axiom audit,
-  vacuity heuristics and a signed report. Use `uses: BenFrohman/titan-audit@v1.2.0` alongside these gates.
+* [Titan-Audit paper](https://doi.org/10.5281/zenodo.24293479) describes a related approach to axiom audits and vacuity checks.
 * [RecurringAlignment](https://github.com/BenFrohman/RecurringAlignment) detects conversation drift for
   long agent sessions (MIT).
 
