@@ -1,5 +1,7 @@
 # lean-truth-gate
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23927311.svg)](https://doi.org/10.5281/zenodo.23927311)
+
 Reusable CI gates and agent skills that bind what a paper claims to what the Lean 4 kernel actually checked.
 They're meant for people and AI agents doing formalization work.
 
@@ -106,3 +108,7 @@ See [docs/RELATED-TOOLS.md](docs/RELATED-TOOLS.md).
   ([docs/HALT-SEMANTICS.md](docs/HALT-SEMANTICS.md)).
 * There is no author-approval CI job. An author's approval of a locked statement is recorded **in the
   lock file** and checked like any other field.
+
+## Citation
+
+Please cite [CITATION.cff](CITATION.cff) and the published Zenodo record: [10.5281/zenodo.23927311](https://doi.org/10.5281/zenodo.23927311).
